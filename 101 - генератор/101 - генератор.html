@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Генератор логотипа 101 — 4 формата (1200x1200 / 1920x1080 / 4K / PNG)</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: #181818;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #ffffff;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    .canvas-container {
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 24px;
+      line-height: 0;
+      max-width: 90vw;
+    }
+    canvas {
+      width: 960px;
+      height: 540px;
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+    .buttons-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      max-width: 960px;
+    }
+    button {
+      background-color: #ffffff;
+      color: #181818;
+      border: none;
+      padding: 14px 22px;
+      font-size: 15px;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    button:hover {
+      background-color: #e2e2e2;
+      transform: translateY(-2px);
+    }
+    button:active {
+      transform: translateY(0);
+    }
+    button.secondary {
+      background-color: #333333;
+      color: #ffffff;
+      border: 1px solid #555555;
+    }
+    button.secondary:hover {
+      background-color: #444444;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="canvas-container">
+    <canvas id="previewCanvas" width="1920" height="1080"></canvas>
+  </div>
+
+  <div class="buttons-group">
+    <button onclick="downloadImage(1200, 1200, false, '101_1200x1200_Avatar.png')">
+      1. 1200×1200 (Аватарка)
+    </button>
+    <button onclick="downloadImage(1920, 1080, false, '101_1920x1080_FullHD.png')">
+      2. 1920×1080 (Full HD)
+    </button>
+    <button onclick="downloadImage(3840, 2160, false, '101_3840x2160_4K.png')">
+      3. 3840×2160 (4K UHD)
+    </button>
+    <button class="secondary" onclick="downloadImage(3840, 2160, true, '101_4K_Transparent.png')">
+      4. PNG без фона (4K)
+    </button>
+  </div>
+
+  <script>
+    // Функция отрисовки логотипа 101 (базовый блок 1200x1200)
+    function drawBadgeAndText(ctx) {
+      // Темно-графитовая плашка со скошенными углами IGM (подогнана по ширине под "101")
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.28)';
+      ctx.shadowBlur = 40;
+      ctx.shadowOffsetY = 20;
+
+      const plateGrad = ctx.createLinearGradient(220, 380, 980, 820);
+      plateGrad.addColorStop(0, '#4f4f4f');
+      plateGrad.addColorStop(1, '#303030');
+      ctx.fillStyle = plateGrad;
+
+      ctx.beginPath();
+      ctx.moveTo(275, 385);
+      ctx.lineTo(925, 385);
+      ctx.lineTo(985, 445);
+      ctx.lineTo(925, 815);
+      ctx.lineTo(275, 815);
+      ctx.lineTo(215, 755);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // Горизонтальные сканлайны внутри плашки
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(275, 385);
+      ctx.lineTo(925, 385);
+      ctx.lineTo(985, 445);
+      ctx.lineTo(925, 815);
+      ctx.lineTo(275, 815);
+      ctx.lineTo(215, 755);
+      ctx.closePath();
+      ctx.clip();
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.15)';
+      for (let y = 385; y < 815; y += 8) {
+        ctx.fillRect(210, y, 780, 3);
+      }
+      ctx.restore();
+
+      // Массивные белые цифры "101" в стиле IGM
+      ctx.save();
+      ctx.fillStyle = '#ffffff';
+      ctx.transform(1, 0, -0.17, 1, 105, 0);
+
+      // --- Первая цифра "1" ---
+      ctx.beginPath();
+      ctx.moveTo(310, 495); // Козырек единицы
+      ctx.lineTo(350, 455); // Скос верхнего угла
+      ctx.lineTo(445, 455); // Верхний правый угол
+      ctx.lineTo(445, 745); // Правая вертикаль
+      ctx.lineTo(355, 745); // Низ опоры
+      ctx.lineTo(355, 535); // Внутренний угол под козырьком
+      ctx.lineTo(310, 535); // Низ козырька
+      ctx.closePath();
+      ctx.fill();
+
+      // --- Цифра "0" (с рублеными углами и вырезом-стрелкой слева как в IGM) ---
+      ctx.beginPath();
+      ctx.moveTo(495, 455); // Верхний левый угол
+      ctx.lineTo(685, 455); // Верхняя грань
+      ctx.lineTo(715, 485); // Правый верхний скос
+      ctx.lineTo(715, 715); // Правая вертикаль
+      ctx.lineTo(685, 745); // Правый нижний скос
+      ctx.lineTo(495, 745); // Нижняя грань
+      ctx.lineTo(495, 570); // Подъем до выреза-стрелки
+      ctx.lineTo(548, 512); // Вершина треугольного выреза внутрь нуля
+      ctx.lineTo(495, 455); // Возврат в верхний левый угол
+      ctx.closePath();
+
+      // Внутренний просвет цифры "0"
+      ctx.moveTo(575, 520);
+      ctx.lineTo(575, 680);
+      ctx.lineTo(635, 680);
+      ctx.lineTo(635, 520);
+      ctx.closePath();
+
+      ctx.fill('evenodd');
+
+      // --- Вторая цифра "1" ---
+      ctx.beginPath();
+      ctx.moveTo(745, 495);
+      ctx.lineTo(785, 455);
+      ctx.lineTo(880, 455);
+      ctx.lineTo(880, 745);
+      ctx.lineTo(790, 745);
+      ctx.lineTo(790, 535);
+      ctx.lineTo(745, 535);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // Универсальный рендер под квадрат и широкий формат
+    function renderScene(targetCanvas, width, height, transparentBg) {
+      targetCanvas.width = width;
+      targetCanvas.height = height;
+      const ctx = targetCanvas.getContext('2d');
+      const isSquare = (width === height);
+
+      const baseW = isSquare ? 1200 : 1920;
+      const baseH = isSquare ? 1200 : 1080;
+      const scale = width / baseW;
+
+      ctx.save();
+      ctx.scale(scale, scale);
+
+      if (!transparentBg) {
+        // 1. Светло-серый фон MEB
+        const bgGrad = ctx.createLinearGradient(0, 0, baseW, baseH);
+        bgGrad.addColorStop(0, '#efefef');
+        bgGrad.addColorStop(1, '#dadada');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, baseW, baseH);
+
+        // Диагональный световой луч
+        ctx.save();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.38)';
+        ctx.beginPath();
+        if (isSquare) {
+          ctx.moveTo(420, 0);
+          ctx.lineTo(1050, 0);
+          ctx.lineTo(750, baseH);
+          ctx.lineTo(120, baseH);
+        } else {
+          ctx.moveTo(680, 0);
+          ctx.lineTo(1520, 0);
+          ctx.lineTo(1180, baseH);
+          ctx.lineTo(340, baseH);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // 2. Угловые рамки-видоискатели
+        ctx.save();
+        ctx.strokeStyle = '#6e6e6e';
+        ctx.lineWidth = 10;
+        const mx = isSquare ? 110 : 140;
+        const my = isSquare ? 110 : 120;
+        const len = isSquare ? 110 : 120;
+
+        ctx.beginPath();
+        ctx.moveTo(mx, my + len); ctx.lineTo(mx, my); ctx.lineTo(mx + len, my);
+        ctx.moveTo(baseW - mx - len, my); ctx.lineTo(baseW - mx, my); ctx.lineTo(baseW - mx, my + len);
+        ctx.moveTo(mx, baseH - my - len); ctx.lineTo(mx, baseH - my); ctx.lineTo(mx + len, baseH - my);
+        ctx.moveTo(baseW - mx - len, baseH - my); ctx.lineTo(baseW - mx, baseH - my); ctx.lineTo(baseW - mx, baseH - my - len);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 3. Центрирование логотипа на холсте
+      ctx.save();
+      if (!isSquare) {
+        ctx.translate(360, -60);
+      }
+      drawBadgeAndText(ctx);
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    // Отрисовка предпросмотра при загрузке
+    const previewCanvas = document.getElementById('previewCanvas');
+    renderScene(previewCanvas, 1920, 1080, false);
+
+    // Скачивание выбранного формата
+    function downloadImage(width, height, transparentBg, filename) {
+      const offscreenCanvas = document.createElement('canvas');
+      renderScene(offscreenCanvas, width, height, transparentBg);
+
+      const link = document.createElement('a');
+      link.download = filename;
+      link.href = offscreenCanvas.toDataURL('image/png');
+      link.click();
+    }
+  </script>
+</body>
+</html>

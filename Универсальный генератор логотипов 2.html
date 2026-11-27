@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Универсальный генератор — стиль MEB/101</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:#0a0a12;color:#e0e0f0;min-height:100vh;padding:20px}
+  .container{max-width:1100px;margin:0 auto}
+  h1{text-align:center;font-size:24px;background:linear-gradient(90deg,#888,#fff,#888);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:4px}
+  .subtitle{text-align:center;color:#666;font-size:13px;margin-bottom:18px}
+  .layout{display:flex;gap:20px;flex-wrap:wrap}
+  .panel{background:#12121e;border:1px solid #2a2a40;border-radius:12px;padding:18px;flex:1;min-width:280px}
+  .preview-panel{flex:2;min-width:400px;display:flex;flex-direction:column;align-items:center}
+  label{display:block;font-size:12px;color:#8888aa;margin:12px 0 4px;text-transform:uppercase;letter-spacing:1px}
+  input[type=text]{width:100%;padding:11px;background:#1a1a2c;border:1px solid #33334d;border-radius:8px;color:#fff;font-size:16px;outline:none;text-transform:uppercase}
+  input[type=text]:focus{border-color:#00f0ff}
+  input[type=color]{width:100%;height:38px;border:none;border-radius:8px;background:#1a1a2c;cursor:pointer;padding:3px}
+  .row{display:flex;gap:10px}.row>div{flex:1}
+  .hint{font-size:11px;color:#55556a;margin-top:6px;line-height:1.4}
+  canvas#preview{max-width:100%;border-radius:10px;border:1px solid #2a2a40}
+  .btn{display:block;width:100%;padding:11px;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;color:#fff;margin-top:10px;transition:filter .15s,transform .1s}
+  .btn:hover{filter:brightness(1.25);transform:translateY(-1px)}
+  .b1{background:linear-gradient(90deg,#0891b2,#06b6d4)}
+  .b2{background:linear-gradient(90deg,#7c3aed,#a855f7)}
+  .b3{background:linear-gradient(90deg,#db2777,#ec4899)}
+  .b4{background:linear-gradient(90deg,#059669,#10b981)}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Универсальный генератор логотипов</h1>
+  <div class="subtitle">Фирменный стиль MEB / 101 • A–Z, А–Я, 0–9 • 4 формата</div>
+  <div class="layout">
+    <div class="panel">
+      <label>Текст логотипа</label>
+      <input type="text" id="txt" value="MEB" maxlength="24">
+      <div class="hint">Поддерживаются русские и английские буквы, цифры, пробел, дефис и точка. Регистр не важен.</div>
+      <div class="row">
+        <div><label>Шильдик</label><input type="color" id="cBadge" value="#2f3031"></div>
+        <div><label>Текст</label><input type="color" id="cText" value="#f7f8f9"></div>
+        <div><label>Фон</label><input type="color" id="cBg" value="#e6e7e8"></div>
+      </div>
+    </div>
+    <div class="panel preview-panel">
+      <canvas id="preview" width="640" height="360"></canvas>
+      <button class="btn b1" onclick="download(1200,1200,false,'logo_1200x1200')">⬇ 1200×1200 (Аватарка)</button>
+      <button class="btn b2" onclick="download(1920,1080,false,'logo_1920x1080')">⬇ 1920×1080 (Full HD)</button>
+      <button class="btn b3" onclick="download(3840,2160,false,'logo_4K')">⬇ 3840×2160 (4K UHD)</button>
+      <button class="btn b4" onclick="download(3840,2160,true,'logo_transparent_4K')">⬇ PNG без фона (4K)</button>
+    </div>
+  </div>
+</div>
+<script>
+/* ===== ВЕКТОРНЫЙ ШРИФТ (сетка 100 по высоте) ===== */
+const V=(x,y0,y1,w=20)=>[[x,y0],[x+w,y0],[x+w,y1],[x,y1]];
+const H=(y,x0,x1,h=20)=>[[x0,y],[x1,y],[x1,y+h],[x0,y+h]];
+const DG=(x0,y0,x1,y1,w=20)=>[[x0,y0],[x0+w,y0],[x1+w,y1],[x1,y1]];
+const TR=(...p)=>p;
+const WEDGE=[[20,32],[20,68],[36,50]]; // клин-вырез внутри контура (как у 0/D/O)
+const G={
+ A:{w:70,p:[V(0,0,100),V(50,0,100),H(0,0,70),H(40,0,70)]},
+ B:{w:70,p:[V(0,0,100),V(50,0,100),H(0,0,70),H(40,0,70),H(80,0,70)]},
+ C:{w:70,p:[V(0,0,100),H(0,0,70),H(80,0,70)]},
+ D:{w:70,p:[V(0,0,100),V(50,0,100),H(0,0,70),H(80,0,70),WEDGE]},
+ E:{w:65,p:[V(0,0,100),H(0,0,65),H(40,0,50),H(80,0,65)]},
+ F:{w:65,p:[V(0,0,100),H(0,0,65),H(40,0,50)]},
+ G:{w:70,p:[V(0,0,100),H(0,0,70),H(80,0,70),V(50,50,100),H(50,30,70)]},
+ H:{w:70,p:[V(0,0,100),V(50,0,100),H(40,0,70)]},
+ I:{w:20,p:[V(0,0,100)]},
+ J:{w:70,p:[V(50,0,100),H(80,0,70),V(0,60,100)]},
+ K:{w:70,p:[V(0,0,100),DG(50,0,15,50),DG(15,50,50,100)]},
+ L:{w:65,p:[V(0,0,100),H(80,0,65)]},
+ M:{w:90,notch:1,p:[V(0,0,100),V(70,0,100),DG(0,0,35,55),DG(35,55,70,0)]},
+ N:{w:70,p:[V(0,0,100),V(50,0,100),DG(0,0,50,100)]},
+ O:{w:70,p:[V(0,0,100),V(50,0,100),H(0,0,70),H(80,0,70),WEDGE]},
+ P:{w:70,p:[V(0,0,100),H(0,0,70),V(50,0,60),H(40,0,70)]},
+ Q:{w:70,p:[V(0,0,100),V(50,0,100),H(0,0,70),H(80,0,70),WEDGE,DG(40,70,70,100,15)]},
+ R:{w:70,p:[V(0,0,100),H(0,0,70),V(50,0,60),H(40,0,70),DG(30,60,55,100)]},
+ S:{w:70,p:[H(0,0,70),V(0,0,60),H(40,0,70),V(50,40,100),H(80,0,70)]},
+ T:{w:70,p:[H(0,0,70),V(25,0,100)]},
+ U:{w:70,p:[V(0,0,100),V(50,0,100),H(80,0,70)]},
+ V:{w:80,p:[DG(0,0,30,100),DG(30,100,60,0)]},
+ W:{w:100,notch:1,p:[DG(0,0,20,100,18),DG(20,100,40,0,18),DG(40,0,60,100,18),DG(60,100,80,0,18)]},
+ X:{w:70,p:[DG(0,0,50,100),DG(50,0,0,100)]},
+ Y:{w:70,p:[DG(0,0,25,50),DG(50,0,25,50),V(25,50,100)]},
+ Z:{w:70,p:[H(0,0,70),DG(50,0,0,100),H(80,0,70)]},
+ '0':{w:70,p:[V(0,0,100),V(50,0,100),H(0,0,70),H(80,0,70),WEDGE]},
+ '1':{w:45,p:[V(20,0,100),TR([20,0],[20,22],[0,52],[0,30])]},
+ '2':{w:70,p:[H(0,0,70),DG(50,0,0,80),H(80,0,70)]},
+ '3':{w:70,p:[H(0,0,70),V(50,0,60),H(40,20,70),V(50,40,100),H(80,0,70)]},
+ '4':{w:75,p:[TR([25,0],[45,0],[20,60],[0,60]),H(60,0,75),V(50,0,100)]},
+ '5':{w:70,p:[H(0,0,70),V(0,0,60),H(40,0,70),V(50,40,100),H(80,0,70)]},
+ '6':{w:70,p:[V(0,0,100),H(0,0,70),H(40,0,70),V(50,40,100),H(80,0,70)]},
+ '7':{w:70,p:[H(0,0,70),DG(50,0,10,100)]},
+ '8':{w:70,p:[V(0,0,100),V(50,0,100),H(0,0,70),H(40,0,70),H(80,0,70)]},
+ '9':{w:70,p:[V(50,0,100),H(0,0,70),H(40,0,70),V(0,0,60)]},
+ '-':{w:60,p:[H(40,0,60)]},
+ '.':{w:30,p:[H(80,0,30)]},
+ /* кириллица */
+ Б:{w:70,p:[V(0,0,100),H(0,0,70),H(40,0,70),V(50,40,100),H(80,0,70)]},
+ Г:{w:65,p:[V(0,0,100),H(0,0,65)]},
+ Д:{w:90,p:[V(10,0,100),V(50,0,100),H(0,10,70),H(80,0,90)]},
+ Ж:{w:90,p:[V(35,0,100),DG(0,0,35,50,18),DG(35,50,0,100,18),DG(53,50,72,0,18),DG(53,50,72,100,18)]},
+ И:{w:70,p:[V(0,0,100),V(50,0,100),DG(0,100,50,0)]},
+ Й:{w:70,p:[V(0,0,100),V(50,0,100),DG(0,100,50,0),TR([15,-24],[55,-24],[55,-10],[15,-10])]},
+ Л:{w:70,p:[V(50,0,100),H(0,15,70),TR([15,0],[35,0],[20,100],[0,100])]},
+ П:{w:70,p:[V(0,0,100),V(50,0,100),H(0,0,70)]},
+ У:{w:70,p:[DG(0,0,25,50),DG(50,0,25,50),TR([25,50],[45,50],[20,100],[0,100])]},
+ Ф:{w:72,p:[V(26,0,100,18),V(6,20,80),V(46,20,80),H(20,6,66),H(60,6,66)]},
+ Ц:{w:80,p:[V(0,0,80),V(40,0,80),H(0,0,60),H(60,0,60),V(60,60,100)]},
+ Ч:{w:70,p:[V(0,40,100),V(50,0,100),H(40,0,70)]},
+ Ш:{w:90,p:[V(0,0,100),V(35,0,100),V(70,0,100),H(80,0,90)]},
+ Щ:{w:105,p:[V(0,0,80),V(32,0,80),V(64,0,80),H(60,0,84),V(84,60,100)]},
+ Ъ:{w:70,p:[V(0,0,100),H(40,0,70),V(50,40,100),H(80,30,70)]},
+ Ы:{w:70,p:[V(0,0,100),H(40,0,50),V(50,0,100)]},
+ Ь:{w:70,p:[V(0,0,100),H(40,0,70),V(50,40,100),H(80,0,70)]},
+ Э:{w:70,p:[V(50,0,100),H(0,0,70),H(80,0,70),H(40,20,70)]},
+ Ю:{w:80,p:[V(0,0,100),H(40,0,30),V(30,0,100),V(60,0,100),H(0,30,80),H(80,30,80)]},
+ Я:{w:70,p:[V(50,0,100),H(0,0,70),H(40,20,70),V(0,0,60),TR([30,60],[50,60],[25,100],[5,100])]}
+};
+/* алиасы кириллицы */
+Object.assign(G,{А:G.A,В:G.B,Е:G.E,Ё:G.E,К:G.K,М:G.M,Н:G.H,О:G.O,Р:G.P,С:G.C,Т:G.T,Х:G.X,З:G['3']});
+
+/* ===== РЕНДЕР ===== */
+const K=0.20; // наклон
+function layout(text){
+  const chars=(text||'').toUpperCase().split('');
+  const items=[];let x=0;
+  for(const ch of chars){
+    if(ch===' '){x+=35;continue;}
+    const g=G[ch];if(!g)continue;
+    items.push({g,x});x+=g.w+8;
+  }
+  return {items,total:Math.max(x-8,10)};
+}
+function draw(ctx,w,h,transparent){
+  const text=document.getElementById('txt').value||'ТЕКСТ';
+  const cBadge=document.getElementById('cBadge').value;
+  const cText=document.getElementById('cText').value;
+  const cBg=document.getElementById('cBg').value;
+  const {items,total}=layout(text);
+  const s=Math.min(w*0.72/total, h*0.40/100);
+  const textW=total*s, textH=100*s;
+  const textX=(w-textW)/2, textY=(h-textH)/2;
+  const midY=h/2;
+  const P=(x,y)=>[x+K*(midY-y),y];
+  const poly=(pts,fill)=>{ctx.beginPath();pts.forEach((p,i)=>{const q=P(p[0],p[1]);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);});ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}return;};
+
+  ctx.clearRect(0,0,w,h);
+  /* фон */
+  if(!transparent){
+    ctx.fillStyle=cBg;ctx.fillRect(0,0,w,h);
+    ctx.fillStyle='rgba(255,255,255,0.45)';
+    [0.35,0.78].forEach(cx=>{
+      ctx.beginPath();
+      ctx.moveTo((cx+0.08)*w,0);ctx.lineTo((cx+0.28)*w,0);
+      ctx.lineTo((cx-0.02)*w,h);ctx.lineTo((cx-0.22)*w,h);
+      ctx.closePath();ctx.fill();
+    });
+    /* уголки-рамка */
+    const m=Math.min(w,h)*0.07, len=Math.min(w,h)*0.10;
+    ctx.strokeStyle='#6a6d70';ctx.lineWidth=Math.max(2,Math.min(w,h)/220);
+    [[m,m,1,1],[w-m,m,-1,1],[m,h-m,1,-1],[w-m,h-m,-1,-1]].forEach(([x,y,dx,dy])=>{
+      ctx.beginPath();ctx.moveTo(x,y+dy*len);ctx.lineTo(x,y);ctx.lineTo(x+dx*len,y);ctx.stroke();
+    });
+  }
+  /* шильдик */
+  const padX=30*s,padT=24*s,padB=24*s;
+  const bx0=textX-padX,by0=textY-padT,bx1=textX+textW+padX,by1=textY+textH+padB;
+  const cut=(by1-by0)*0.16;
+  const badge=[[bx0,by0],[bx1-cut,by0],[bx1,by0+cut],[bx1,by1],[bx0+cut,by1],[bx0,by1-cut]];
+  ctx.save();
+  ctx.shadowColor='rgba(0,0,0,0.35)';ctx.shadowBlur=16*s;ctx.shadowOffsetY=8*s;
+  poly(badge,cBadge);
+  ctx.restore();
+  /* скан-линии на шильдике */
+  ctx.save();poly(badge);ctx.clip();
+  ctx.fillStyle='rgba(0,0,0,0.16)';
+  for(let y=by0;y<by1;y+=3*s)ctx.fillRect(bx0-80,y,(bx1-bx0)+160,1.2*s);
+  ctx.restore();
+
+  /* слой букв (отдельно, чтобы вырезы не задевали шильдик) */
+  const oc=document.createElement('canvas');oc.width=w;oc.height=h;
+  const o=oc.getContext('2d');
+  const op=(pts,mode)=>{o.beginPath();pts.forEach((p,i)=>{const q=P(p[0],p[1]);i?o.lineTo(q[0],q[1]):o.moveTo(q[0],q[1]);});o.closePath();if(mode)o[mode]();};
+  for(const it of items){
+    const ox=textX+it.x*s;
+    for(const p of it.g.p){op(p.map(pt=>[ox+pt[0]*s,textY+pt[1]*s]),'fill');o.fillStyle=cText;o.fill();}
+  }
+  /* фирменные вырезы */
+  o.globalCompositeOperation='destination-out';
+  for(const it of items){
+    const x0=textX+it.x*s, x1=textX+(it.x+it.g.w)*s;
+    const y0=textY, y1=textY+100*s, c=13*s;
+    op([[x0-3,y0-3],[x0+c,y0-3],[x0-3,y0+c]],'fill');o.fill();          // скошка сверху-слева
+    op([[x0-3,y1+3],[x0+c,y1+3],[x0-3,y1-c]],'fill');o.fill();          // скошка снизу-слева
+    if(it.g.notch){                                                      // notch-вырез (как у M)
+      op([[x0-3,y0+0.30*100*s],[x0-3,y0+0.52*100*s],[x0+18*s,y0+0.41*100*s]],'fill');o.fill();
+    }
+  }
+  o.globalCompositeOperation='source-over';
+  ctx.drawImage(oc,0,0);
+}
+function render(){draw(document.getElementById('preview').getContext('2d'),640,360,false);}
+function download(w,h,transparent,name){
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  draw(c.getContext('2d'),w,h,transparent);
+  const a=document.createElement('a');a.download=name+'.png';a.href=c.toDataURL('image/png');a.click();
+}
+['txt','cBadge','cText','cBg'].forEach(id=>document.getElementById(id).addEventListener('input',render));
+render();
+</script>
+</body>
+</html>

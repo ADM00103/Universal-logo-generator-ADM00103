@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Универсальный генератор логотипов — ADM00103</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #0a0a12;
+    color: #e0e0f0;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  .container { max-width: 1100px; margin: 0 auto; }
+  h1 {
+    text-align: center;
+    font-size: 26px;
+    background: linear-gradient(90deg, #00f0ff, #a855f7, #ff2d78);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 6px;
+  }
+  .subtitle { text-align: center; color: #666; font-size: 13px; margin-bottom: 20px; }
+  .layout { display: flex; gap: 20px; flex-wrap: wrap; }
+  .panel {
+    background: #12121e;
+    border: 1px solid #2a2a40;
+    border-radius: 12px;
+    padding: 18px;
+    flex: 1;
+    min-width: 300px;
+  }
+  .preview-panel { flex: 2; min-width: 400px; display: flex; flex-direction: column; align-items: center; }
+  label { display: block; font-size: 12px; color: #8888aa; margin: 12px 0 4px; text-transform: uppercase; letter-spacing: 1px; }
+  input[type="text"], select {
+    width: 100%;
+    padding: 10px;
+    background: #1a1a2c;
+    border: 1px solid #33334d;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 15px;
+    outline: none;
+  }
+  input[type="text"]:focus, select:focus { border-color: #00f0ff; }
+  input[type="color"] {
+    width: 100%; height: 40px; border: none; border-radius: 8px;
+    background: #1a1a2c; cursor: pointer; padding: 3px;
+  }
+  .row { display: flex; gap: 10px; }
+  .row > div { flex: 1; }
+  .checkbox-line { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; cursor: pointer; }
+  .checkbox-line input { width: 18px; height: 18px; accent-color: #00f0ff; cursor: pointer; }
+  input[type="range"] { width: 100%; accent-color: #a855f7; }
+  canvas#preview {
+    max-width: 100%;
+    border-radius: 10px;
+    border: 1px solid #2a2a40;
+    background: repeating-conic-gradient(#1a1a2c 0% 25%, #12121e 0% 50%) 0 0 / 20px 20px;
+  }
+  .btn {
+    display: inline-block;
+    padding: 11px 16px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    color: #fff;
+    transition: transform .1s, filter .15s;
+  }
+  .btn:hover { filter: brightness(1.25); transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn-dl { width: 100%; margin-top: 10px; }
+  .b1 { background: linear-gradient(90deg, #0891b2, #06b6d4); }
+  .b2 { background: linear-gradient(90deg, #7c3aed, #a855f7); }
+  .b3 { background: linear-gradient(90deg, #db2777, #ec4899); }
+  .b4 { background: linear-gradient(90deg, #059669, #10b981); }
+  .btn-random {
+    width: 100%; margin-top: 14px;
+    background: linear-gradient(90deg, #f59e0b, #ef4444);
+    font-size: 15px;
+  }
+  .downloads { width: 100%; margin-top: 16px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>⚡ Универсальный генератор логотипов</h1>
+  <div class="subtitle">4 формата: 1200×1200 • 1920×1080 • 3840×2160 • PNG без фона</div>
+
+  <div class="layout">
+    <!-- НАСТРОЙКИ -->
+    <div class="panel">
+      <label>Основной текст</label>
+      <input type="text" id="mainText" value="MEB" maxlength="30">
+
+      <label>Подпись (необязательно)</label>
+      <input type="text" id="subText" value="" maxlength="50" placeholder="например: ADM00103">
+
+      <div class="row">
+        <div>
+          <label>Цвет 1</label>
+          <input type="color" id="color1" value="#00f0ff">
+        </div>
+        <div>
+          <label>Цвет 2</label>
+          <input type="color" id="color2" value="#a855f7">
+        </div>
+      </div>
+
+      <label>Фон</label>
+      <select id="bgStyle">
+        <option value="dark">Тёмный</option>
+        <option value="gradient">Неоновый градиент</option>
+        <option value="grid">Сетка (киберпанк)</option>
+        <option value="radial">Радиальное свечение</option>
+        <option value="transparent">Прозрачный (только для PNG)</option>
+      </select>
+
+      <label>Шрифт</label>
+      <select id="fontStyle">
+        <option value="bold">Bold (жирный)</option>
+        <option value="mono">Monospace (техно)</option>
+        <option value="italic">Italic (курсив)</option>
+        <option value="outline">Outline (контур)</option>
+      </select>
+
+      <label>Размер текста: <span id="sizeVal">100%</span></label>
+      <input type="range" id="textSize" min="40" max="200" value="100">
+
+      <label class="checkbox-line"><input type="checkbox" id="glow" checked> Неоновое свечение</label>
+      <label class="checkbox-line"><input type="checkbox" id="scanlines"> Скан-линии (ретро)</label>
+      <label class="checkbox-line"><input type="checkbox" id="frame" checked> Декоративная рамка</label>
+      <label class="checkbox-line"><input type="checkbox" id="glitch"> Глитч-эффект</label>
+
+      <button class="btn btn-random" onclick="randomize()">🎲 Случайный стиль</button>
+    </div>
+
+    <!-- ПРЕВЬЮ + СКАЧИВАНИЕ -->
+    <div class="panel preview-panel">
+      <canvas id="preview" width="640" height="360"></canvas>
+
+      <div class="downloads">
+        <button class="btn btn-dl b1" onclick="download(1200,1200,false,'logo_1200x1200')">⬇ 1200×1200 (Аватарка)</button>
+        <button class="btn btn-dl b2" onclick="download(1920,1080,false,'logo_1920x1080')">⬇ 1920×1080 (Full HD)</button>
+        <button class="btn btn-dl b3" onclick="download(3840,2160,false,'logo_4K')">⬇ 3840×2160 (4K UHD)</button>
+        <button class="btn btn-dl b4" onclick="download(3840,2160,true,'logo_transparent_4K')">⬇ PNG без фона (4K)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const inputs = ['mainText','subText','color1','color2','bgStyle','fontStyle','textSize','glow','scanlines','frame','glitch'];
+inputs.forEach(id => $(id).addEventListener('input', render));
+$('textSize').addEventListener('input', () => $('sizeVal').textContent = $('textSize').value + '%');
+
+function getOpts() {
+  return {
+    main: $('mainText').value || 'ТЕКСТ',
+    sub: $('subText').value,
+    c1: $('color1').value,
+    c2: $('color2').value,
+    bg: $('bgStyle').value,
+    font: $('fontStyle').value,
+    size: +$('textSize').value / 100,
+    glow: $('glow').checked,
+    scanlines: $('scanlines').checked,
+    frame: $('frame').checked,
+    glitch: $('glitch').checked
+  };
+}
+
+function draw(ctx, w, h, o, transparent) {
+  ctx.clearRect(0, 0, w, h);
+  const s = Math.min(w, h); // базовый масштаб
+
+  // === ФОН ===
+  if (!transparent && o.bg !== 'transparent') {
+    if (o.bg === 'dark') {
+      ctx.fillStyle = '#0a0a12';
+      ctx.fillRect(0, 0, w, h);
+    } else if (o.bg === 'gradient') {
+      const g = ctx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, shade(o.c1, -70));
+      g.addColorStop(1, shade(o.c2, -70));
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+    } else if (o.bg === 'grid') {
+      ctx.fillStyle = '#0a0a12';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = o.c1 + '33';
+      ctx.lineWidth = Math.max(1, s / 1000);
+      const step = s / 20;
+      for (let x = 0; x <= w; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+      for (let y = 0; y <= h; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+    } else if (o.bg === 'radial') {
+      ctx.fillStyle = '#0a0a12';
+      ctx.fillRect(0, 0, w, h);
+      const g = ctx.createRadialGradient(w/2, h/2, 0, w/2, h/2, Math.max(w,h)/1.5);
+      g.addColorStop(0, o.c1 + '55');
+      g.addColorStop(0.5, o.c2 + '22');
+      g.addColorStop(1, 'transparent');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+    }
+  }
+
+  // === РАМКА ===
+  if (o.frame) {
+    const pad = s * 0.04, corner = s * 0.06;
+    ctx.strokeStyle = o.c1;
+    ctx.lineWidth = Math.max(2, s / 400);
+    ctx.shadowColor = o.c1; ctx.shadowBlur = o.glow ? s * 0.02 : 0;
+    const corners = [
+      [pad, pad, 1, 1], [w - pad, pad, -1, 1],
+      [pad, h - pad, 1, -1], [w - pad, h - pad, -1, -1]
+    ];
+    corners.forEach(([x, y, dx, dy]) => {
+      ctx.beginPath();
+      ctx.moveTo(x, y + dy * corner);
+      ctx.lineTo(x, y);
+      ctx.lineTo(x + dx * corner, y);
+      ctx.stroke();
+    });
+    ctx.shadowBlur = 0;
+  }
+
+  // === СКАН-ЛИНИИ ===
+  if (o.scanlines && !transparent) {
+    ctx.fillStyle = 'rgba(0,0,0,0.25)';
+    const lh = Math.max(2, s / 300);
+    for (let y = 0; y < h; y += lh * 2) ctx.fillRect(0, y, w, lh);
+  }
+
+  // === ТЕКСТ ===
+  let family, weight = '900', italic = '', outline = false;
+  if (o.font === 'mono')   family = '"Courier New", monospace';
+  if (o.font === 'bold')   family = 'Arial, sans-serif';
+  if (o.font === 'italic') { family = 'Arial, sans-serif'; italic = 'italic '; }
+  if (o.font === 'outline'){ family = 'Arial, sans-serif'; outline = true; }
+
+  const cy = o.sub ? h / 2 - s * 0.04 : h / 2;
+  let fs = s * 0.22 * o.size;
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  // авто-подгонка под ширину
+  const maxW = w * 0.85;
+  ctx.font = `${italic}${weight} ${fs}px ${family}`;
+  while (ctx.measureText(o.main).width > maxW && fs > 10) {
+    fs *= 0.95;
+    ctx.font = `${italic}${weight} ${fs}px ${family}`;
+  }
+
+  const grad = ctx.createLinearGradient(w/2 - maxW/2, 0, w/2 + maxW/2, 0);
+  grad.addColorStop(0, o.c1);
+  grad.addColorStop(1, o.c2);
+
+  if (o.glow) { ctx.shadowColor = o.c1; ctx.shadowBlur = s * 0.05; }
+
+  // глитч — цветные сдвиги
+  if (o.glitch) {
+    ctx.save();
+    ctx.globalAlpha = 0.6;
+    ctx.fillStyle = '#ff0044';
+    ctx.fillText(o.main, w/2 - fs*0.03, cy - fs*0.015);
+    ctx.fillStyle = '#00ffee';
+    ctx.fillText(o.main, w/2 + fs*0.03, cy + fs*0.015);
+    ctx.restore();
+  }
+
+  if (outline) {
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = Math.max(2, fs / 25);
+    ctx.strokeText(o.main, w/2, cy);
+  } else {
+    ctx.fillStyle = grad;
+    ctx.fillText(o.main, w/2, cy);
+  }
+  ctx.shadowBlur = 0;
+
+  // === ПОДПИСЬ ===
+  if (o.sub) {
+    const ss = s * 0.045;
+    ctx.font = `600 ${ss}px Arial, sans-serif`;
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    if (o.glow) { ctx.shadowColor = o.c2; ctx.shadowBlur = s * 0.015; }
+    ctx.fillText(o.sub.toUpperCase(), w/2, cy + fs * 0.75);
+    ctx.shadowBlur = 0;
+
+    // декоративные линии по бокам подписи
+    const tw = ctx.measureText(o.sub.toUpperCase()).width;
+    ctx.strokeStyle = o.c2;
+    ctx.lineWidth = Math.max(1, s / 800);
+    ctx.beginPath();
+    ctx.moveTo(w/2 - tw/2 - s*0.06, cy + fs * 0.75);
+    ctx.lineTo(w/2 - tw/2 - s*0.015, cy + fs * 0.75);
+    ctx.moveTo(w/2 + tw/2 + s*0.015, cy + fs * 0.75);
+    ctx.lineTo(w/2 + tw/2 + s*0.06, cy + fs * 0.75);
+    ctx.stroke();
+  }
+}
+
+function shade(hex, pct) {
+  const n = parseInt(hex.slice(1), 16);
+  let r = (n >> 16) + pct, g = ((n >> 8) & 255) + pct, b = (n & 255) + pct;
+  r = Math.max(0, Math.min(255, r)); g = Math.max(0, Math.min(255, g)); b = Math.max(0, Math.min(255, b));
+  return `rgb(${r},${g},${b})`;
+}
+
+function render() {
+  const o = getOpts();
+  const p = $('preview');
+  const ratio = o.bg === 'transparent' ? 1 : 16/9;
+  p.width = 640; p.height = Math.round(640 / ratio);
+  draw(p.getContext('2d'), p.width, p.height, o, false);
+}
+
+function download(w, h, transparent, name) {
+  const o = getOpts();
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h, o, transparent);
+  const a = document.createElement('a');
+  a.download = name + '.png';
+  a.href = c.toDataURL('image/png');
+  a.click();
+}
+
+function randomize() {
+  const palettes = [
+    ['#00f0ff','#a855f7'], ['#ff2d78','#f59e0b'], ['#10b981','#00f0ff'],
+    ['#facc15','#ef4444'], ['#8b5cf6','#ec4899'], ['#22d3ee','#4ade80'],
+    ['#f97316','#facc15'], ['#e879f9','#38bdf8']
+  ];
+  const p = palettes[Math.floor(Math.random() * palettes.length)];
+  $('color1').value = p[0];
+  $('color2').value = p[1];
+  const bgs = ['dark','gradient','grid','radial'];
+  $('bgStyle').value = bgs[Math.floor(Math.random() * bgs.length)];
+  const fonts = ['bold','mono','italic','outline'];
+  $('fontStyle').value = fonts[Math.floor(Math.random() * fonts.length)];
+  $('glow').checked = Math.random() > 0.3;
+  $('scanlines').checked = Math.random() > 0.7;
+  $('frame').checked = Math.random() > 0.4;
+  $('glitch').checked = Math.random() > 0.75;
+  $('textSize').value = 70 + Math.floor(Math.random() * 80);
+  $('sizeVal').textContent = $('textSize').value + '%';
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
